@@ -28,7 +28,16 @@ export default async function InvoiceDetailPage({
       include: {
         customer: true,
         booking: {
-          include: { package: true },
+          include: {
+            package: {
+              include: {
+                inclusions: true,
+                itineraries: { orderBy: { dayNumber: "asc" } },
+                makkahHotel: true,
+                madinahHotel: true,
+              },
+            },
+          },
         },
       },
     }),

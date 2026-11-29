@@ -31,6 +31,9 @@ export default async function ViewQuotationPage({
         package: {
           include: {
             inclusions: true,
+            itineraries: { orderBy: { dayNumber: "asc" } },
+            makkahHotel: true,
+            madinahHotel: true,
           },
         },
         createdBy: {

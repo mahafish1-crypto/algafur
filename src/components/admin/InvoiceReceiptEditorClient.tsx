@@ -17,6 +17,7 @@ import {
 import AlGafurDocumentTemplate, {
   DocumentPilgrimRow,
 } from "@/components/print/AlGafurDocumentTemplate";
+import { buildPackageSnapshot } from "@/lib/package-snapshot";
 
 interface InvoiceReceiptEditorClientProps {
   invoice: any;
@@ -32,6 +33,11 @@ export default function InvoiceReceiptEditorClient({
     Array.isArray(invoice.pilgrimsJson) &&
     invoice.pilgrimsJson.some((p: any) => Boolean(p?.passportNo?.trim()));
   const [isEditing, setIsEditing] = useState(!hasPassports);
+  const [includeAnnex, setIncludeAnnex] = useState<boolean>(
+    invoice.includePackageAnnex ?? true
+  );
+  const packageSnapshot =
+    invoice.packageSnapshotJson || buildPackageSnapshot(invoice.booking?.package);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
@@ -216,6 +222,15 @@ export default function InvoiceReceiptEditorClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeAnnex}
+              onChange={(e) => setIncludeAnnex(e.target.checked)}
+              className="rounded border-slate-300 text-emerald-700"
+            />
+            Page 2 Brochure
+          </label>
           <button
             type="button"
             onClick={() => setIsEditing((prev) => !prev)}
@@ -513,6 +528,8 @@ export default function InvoiceReceiptEditorClient({
         remainingAmount={remainingAmount}
         specialNotes={notes}
         terms={invoice.terms}
+        packageSnapshot={packageSnapshot}
+        includePackageAnnex={includeAnnex}
         siteSettings={siteSettings}
       />
     </div>

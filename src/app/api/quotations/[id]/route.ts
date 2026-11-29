@@ -210,6 +210,14 @@ async function handleUpdate(
             : existing.validUntil,
         status: body.status || existing.status,
         lineItemsJson: calc.lineItemsJson as any,
+        packageSnapshotJson:
+          body.packageSnapshotJson !== undefined
+            ? body.packageSnapshotJson
+            : existing.packageSnapshotJson,
+        includePackageAnnex:
+          body.includePackageAnnex !== undefined
+            ? Boolean(body.includePackageAnnex)
+            : existing.includePackageAnnex,
       },
       include: {
         customer: true,

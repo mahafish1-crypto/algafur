@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { MapPin, Check } from "lucide-react";
+import { MapPin, Check, Building2, Plane, Users, CheckCircle2, XCircle, CalendarDays } from "lucide-react";
 import BrandLogo from "@/components/brand/BrandLogo";
+import type { PackageSnapshotData } from "@/lib/package-snapshot";
 
 export interface DocumentPilgrimRow {
   srNo: number;
@@ -50,6 +51,8 @@ export interface AlGafurDocumentProps {
   remainingAmount?: number;
   specialNotes?: string | null;
   terms?: string | null;
+  packageSnapshot?: PackageSnapshotData | null;
+  includePackageAnnex?: boolean;
   siteSettings?: Record<string, string>;
 }
 
@@ -85,6 +88,8 @@ export default function AlGafurDocumentTemplate({
   remainingAmount = 0,
   specialNotes,
   terms,
+  packageSnapshot = null,
+  includePackageAnnex = true,
   siteSettings = {},
 }: AlGafurDocumentProps) {
   const isInvoice = mode === "INVOICE";
@@ -136,19 +141,22 @@ export default function AlGafurDocumentTemplate({
   return (
     <div
       id="printable-document"
-      className="print-area relative mx-auto max-w-[820px] overflow-hidden shadow-xl border-2"
+      className="mx-auto max-w-[820px] space-y-6 print:space-y-0"
       style={
         {
           "--doc-primary": primaryColor,
           "--doc-accent": accentColor,
           "--doc-bg": bgColor,
-          backgroundColor: bgColor,
-          borderColor: accentColor,
           color: primaryColor,
           fontFamily: "Georgia, 'Times New Roman', serif",
         } as React.CSSProperties
       }
     >
+      {/* PAGE 1: OFFICIAL QUOTATION / BOOKING RECEIPT */}
+      <div
+        className="print-page print-area relative overflow-hidden shadow-xl border-2"
+        style={{ backgroundColor: bgColor, borderColor: accentColor }}
+      >
       {/* Ornamental Gold Double Inner Border */}
       <div className="m-1.5 border relative" style={{ borderColor: accentColor }}>
         {/* Corner Filigree Accents */}
@@ -574,6 +582,166 @@ export default function AlGafurDocumentTemplate({
           </span>
         </div>
       </div>
+      </div>
+
+      {/* PAGE 2: PACKAGE DETAILS, HOTELS, INCLUSIONS & ITINERARY ANNEXURE */}
+      {includePackageAnnex && packageSnapshot && (
+        <div
+          className="print-page page-break print-area relative overflow-hidden shadow-xl border-2"
+          style={{ backgroundColor: bgColor, borderColor: accentColor }}
+        >
+          <div className="m-1.5 border relative flex flex-col justify-between min-h-[278mm]" style={{ borderColor: accentColor }}>
+            <div>
+              {/* Top Bar */}
+              <div className="px-5 pt-2.5 pb-2 border-b flex items-center justify-between gap-4" style={{ borderColor: accentColor }}>
+                <div className="flex items-center gap-3">
+                  {siteSettings.site_logo || siteSettings.header_logo ? (
+                    <img
+                      src={officialLogoUrl}
+                      alt="AL GAFUR"
+                      className="h-9 w-auto object-contain"
+                    />
+                  ) : (
+                    <BrandLogo variant="light" size="sm" href="" showSubheading={false} companyName="AL-GAFUR" />
+                  )}
+                  <div>
+                    <h2 className="text-sm font-extrabold uppercase tracking-wider" style={{ color: primaryColor }}>
+                      {packageSnapshot.name}
+                    </h2>
+                    <p className="text-[10px] font-semibold text-slate-600" style={{ fontFamily: "system-ui, sans-serif" }}>
+                      Package Brochure &amp; Itinerary Annexure &bull; Ref: {documentNumber}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right text-[10px]" style={{ fontFamily: "system-ui, sans-serif" }}>
+                  <span
+                    className="inline-block px-2.5 py-0.5 rounded-full font-bold text-[#F3D57F]"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    {packageSnapshot.durationDays} Days ({packageSnapshot.makkahNights}N Makkah / {packageSnapshot.madinahNights}N Madinah)
+                  </span>
+                  <p className="text-slate-700 mt-0.5 font-medium">
+                    <Plane className="w-3 h-3 inline mr-1" />
+                    {packageSnapshot.airline} ({packageSnapshot.flightType}) &bull; {packageSnapshot.baggage}
+                  </p>
+                </div>
+              </div>
+
+              {/* Hotels Grid */}
+              <div className="px-4 py-2.5 grid grid-cols-2 gap-3 text-[10.5px]" style={{ fontFamily: "system-ui, sans-serif" }}>
+                <div className="rounded-lg border p-2.5" style={{ backgroundColor: "#FDF9EE", borderColor: accentColor }}>
+                  <p className="font-extrabold uppercase text-[9.5px] flex items-center gap-1" style={{ color: primaryColor }}>
+                    <Building2 className="w-3 h-3" /> Makkah Al-Mukarramah ({packageSnapshot.makkahNights} Nights)
+                  </p>
+                  <p className="font-bold text-slate-900 mt-0.5">
+                    {packageSnapshot.makkahHotelName} ({packageSnapshot.makkahStars}★)
+                  </p>
+                  <p className="text-[10px] text-slate-600">
+                    Distance: {packageSnapshot.makkahDistance} &bull; Meals: {packageSnapshot.mealPlan}
+                  </p>
+                </div>
+                <div className="rounded-lg border p-2.5" style={{ backgroundColor: "#FDF9EE", borderColor: accentColor }}>
+                  <p className="font-extrabold uppercase text-[9.5px] flex items-center gap-1" style={{ color: primaryColor }}>
+                    <Building2 className="w-3 h-3" /> Madinah Al-Munawwarah ({packageSnapshot.madinahNights} Nights)
+                  </p>
+                  <p className="font-bold text-slate-900 mt-0.5">
+                    {packageSnapshot.madinahHotelName} ({packageSnapshot.madinahStars}★)
+                  </p>
+                  <p className="text-[10px] text-slate-600">
+                    Distance: {packageSnapshot.madinahDistance} &bull; Meals: {packageSnapshot.mealPlan}
+                  </p>
+                </div>
+              </div>
+
+              {/* Spiritual Guides & Ziyarat Strip */}
+              <div className="mx-4 mb-2.5 rounded-lg border px-3 py-2 text-[10px] space-y-1" style={{ backgroundColor: "#FDF9EE", borderColor: accentColor, fontFamily: "system-ui, sans-serif" }}>
+                <p className="flex items-center gap-1.5">
+                  <Users className="w-3 h-3 shrink-0" style={{ color: primaryColor }} />
+                  <strong>Spiritual Guides &amp; Group Scholars:</strong>{" "}
+                  <span>{packageSnapshot.guides.map((g) => g.name).join(" • ")}</span>
+                </p>
+                {(packageSnapshot.makkahZiyarat.length > 0 || packageSnapshot.madinahZiyarat.length > 0) && (
+                  <p>
+                    <strong>Holy Ziyarat Landmarks:</strong>{" "}
+                    {[...packageSnapshot.makkahZiyarat.slice(0, 5), ...packageSnapshot.madinahZiyarat.slice(0, 5)].join(", ")}
+                  </p>
+                )}
+              </div>
+
+              {/* Inclusions vs Exclusions */}
+              <div className="px-4 mb-2.5 grid grid-cols-2 gap-3 text-[10px]" style={{ fontFamily: "system-ui, sans-serif" }}>
+                <div className="rounded-lg border p-2.5" style={{ backgroundColor: "#FDF9EE", borderColor: accentColor }}>
+                  <p className="font-extrabold uppercase text-[9.5px] text-emerald-900 mb-1">
+                    ✓ Included in Package
+                  </p>
+                  <ul className="space-y-0.5 text-slate-700">
+                    {packageSnapshot.inclusions.slice(0, 8).map((inc, i) => (
+                      <li key={i} className="flex items-start gap-1">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-700 shrink-0 mt-0.5" />
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-lg border p-2.5" style={{ backgroundColor: "#FDF9EE", borderColor: accentColor }}>
+                  <p className="font-extrabold uppercase text-[9.5px] text-rose-900 mb-1">
+                    ✕ Not Included (Exclusions)
+                  </p>
+                  <ul className="space-y-0.5 text-slate-700">
+                    {packageSnapshot.exclusions.slice(0, 8).map((exc, i) => (
+                      <li key={i} className="flex items-start gap-1">
+                        <XCircle className="w-3 h-3 text-rose-600 shrink-0 mt-0.5" />
+                        <span>{exc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Compact 2-Column Day-by-Day Itinerary */}
+              {packageSnapshot.showItinerary && packageSnapshot.itineraries.length > 0 && (
+                <div className="px-4 mb-2" style={{ fontFamily: "system-ui, sans-serif" }}>
+                  <p className="font-extrabold uppercase text-[10px] flex items-center gap-1 mb-1.5" style={{ color: primaryColor }}>
+                    <CalendarDays className="w-3.5 h-3.5" /> Day-by-Day Pilgrimage Schedule
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5 text-[9px]">
+                    {packageSnapshot.itineraries.slice(0, 20).map((day) => (
+                      <div
+                        key={day.dayNumber}
+                        className="rounded border px-2 py-1 flex items-start gap-1.5"
+                        style={{ backgroundColor: "#FDF9EE", borderColor: accentColor }}
+                      >
+                        <span
+                          className="px-1.5 py-0.5 rounded font-bold text-[#F3D57F] shrink-0 text-[8.5px]"
+                          style={{ backgroundColor: primaryColor }}
+                        >
+                          D{String(day.dayNumber).padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-900 truncate">{day.title}</p>
+                          <p className="text-slate-600 truncate">{day.location}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Footer Bar */}
+            <div
+              className="px-5 py-2 text-center text-white flex items-center justify-between gap-2 rounded-t-xl mx-2 text-[9.5px]"
+              style={{ backgroundColor: primaryColor, fontFamily: "system-ui, sans-serif" }}
+            >
+              <span className="truncate text-[#FAF3E0]">{officeAddress}</span>
+              <span className="font-bold text-[#F3D57F] shrink-0">
+                DR. MUDASSEER RAFIK SAYYED &bull; 8793939393
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

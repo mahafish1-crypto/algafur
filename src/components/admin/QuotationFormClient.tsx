@@ -25,6 +25,7 @@ import {
   DiscountType,
   RoomSharingType,
 } from "@/lib/quotation-math";
+import { buildPackageSnapshot } from "@/lib/package-snapshot";
 
 export interface QuotationPackageOption {
   id: string;
@@ -159,6 +160,10 @@ export default function QuotationFormClient({
   // Package & Trip Metadata
   const [packageId, setPackageId] = useState<string>(defaultPkg?.id || "");
   const [roomType, setRoomType] = useState<RoomSharingType>(defaultRoom);
+  const [includePackageAnnex, setIncludePackageAnnex] = useState<boolean>(
+    initialQuotation?.includePackageAnnex ?? true
+  );
+  const [showPackagePreview, setShowPackagePreview] = useState<boolean>(false);
   const [paymentMode, setPaymentMode] = useState<string>(
     initialQuotation?.paymentMode || "BANK_TRANSFER"
   );
@@ -254,6 +259,14 @@ export default function QuotationFormClient({
   const selectedPkg = useMemo(
     () => packages.find((p) => p.id === packageId) || defaultPkg,
     [packages, packageId, defaultPkg]
+  );
+
+  const packageSnapshot = useMemo(
+    () =>
+      selectedPkg
+        ? buildPackageSnapshot(selectedPkg)
+        : initialQuotation?.packageSnapshotJson || null,
+    [selectedPkg, initialQuotation]
   );
 
   // Live Totals Calculation
@@ -409,6 +422,8 @@ export default function QuotationFormClient({
         specialNotes: specialNotes.trim() || null,
         terms: terms.trim(),
         validUntil: validUntil || null,
+        packageSnapshotJson: packageSnapshot,
+        includePackageAnnex,
         status,
       };
 
@@ -645,51 +660,92 @@ export default function QuotationFormClient({
             </div>
 
             {selectedPkg && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3.5 text-xs">
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-emerald-800 block">
-                    Makkah ({selectedPkg.makkahNights}N)
-                  </span>
-                  <span className="font-semibold text-slate-900">
-                    {selectedPkg.makkahHotelName || "Makkah Hotel"}
-                  </span>
-                  <span className="text-[11px] text-slate-600 block">
-                    {selectedPkg.makkahDistance || "Walking Distance"}
-                  </span>
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3.5 text-xs">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase text-emerald-800 block">
+                      Makkah ({selectedPkg.makkahNights}N)
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {selectedPkg.makkahHotelName || "Makkah Hotel"}
+                    </span>
+                    <span className="text-[11px] text-slate-600 block">
+                      {selectedPkg.makkahDistance || "Walking Distance"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase text-emerald-800 block">
+                      Madinah ({selectedPkg.madinahNights}N)
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {selectedPkg.madinahHotelName || "Madinah Hotel"}
+                    </span>
+                    <span className="text-[11px] text-slate-600 block">
+                      {selectedPkg.madinahDistance || "Walking Distance"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase text-emerald-800 block">
+                      Flight &amp; Type
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {selectedPkg.airline || "Saudi / Air India"}
+                    </span>
+                    <span className="text-[11px] text-slate-600 block">
+                      {selectedPkg.flightType || "DIRECT"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase text-emerald-800 block">
+                      Meal Plan
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {selectedPkg.makkahMealPlan || "Indian Buffet (3x)"}
+                    </span>
+                    <span className="text-[11px] text-slate-600 block">
+                      {selectedPkg.durationDays} Days Total
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-emerald-800 block">
-                    Madinah ({selectedPkg.madinahNights}N)
-                  </span>
-                  <span className="font-semibold text-slate-900">
-                    {selectedPkg.madinahHotelName || "Madinah Hotel"}
-                  </span>
-                  <span className="text-[11px] text-slate-600 block">
-                    {selectedPkg.madinahDistance || "Walking Distance"}
-                  </span>
+
+                {/* Collapsible Package Snapshot Preview + Page 2 Toggle */}
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs">
+                  <label className="inline-flex items-center gap-2 font-semibold text-slate-800 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={includePackageAnnex}
+                      onChange={(e) => setIncludePackageAnnex(e.target.checked)}
+                      className="rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                    />
+                    Include Page 2: Full Package Brochure &amp; Itinerary in Print/PDF
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowPackagePreview((p) => !p)}
+                    className="text-emerald-800 hover:text-emerald-950 font-bold underline"
+                  >
+                    {showPackagePreview ? "Hide Package Details ▲" : "Preview Auto-Filled Package Details ▼"}
+                  </button>
                 </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-emerald-800 block">
-                    Flight &amp; Type
-                  </span>
-                  <span className="font-semibold text-slate-900">
-                    {selectedPkg.airline || "Saudi / Air India"}
-                  </span>
-                  <span className="text-[11px] text-slate-600 block">
-                    {selectedPkg.flightType || "DIRECT"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-emerald-800 block">
-                    Meal Plan
-                  </span>
-                  <span className="font-semibold text-slate-900">
-                    {selectedPkg.makkahMealPlan || "Indian Buffet (3x)"}
-                  </span>
-                  <span className="text-[11px] text-slate-600 block">
-                    {selectedPkg.durationDays} Days Total
-                  </span>
-                </div>
+
+                {showPackagePreview && packageSnapshot && (
+                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-[11px] space-y-2 text-slate-700">
+                    <p>
+                      <strong>Spiritual Guides:</strong>{" "}
+                      {packageSnapshot.guides.map((g: any) => g.name).join(", ")}
+                    </p>
+                    <p>
+                      <strong>Inclusions ({packageSnapshot.inclusions.length}):</strong>{" "}
+                      {packageSnapshot.inclusions.join(" • ")}
+                    </p>
+                    <p>
+                      <strong>Itinerary Days:</strong>{" "}
+                      {packageSnapshot.itineraries.length > 0
+                        ? `${packageSnapshot.itineraries.length} Days auto-loaded`
+                        : "Standard schedule"}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 

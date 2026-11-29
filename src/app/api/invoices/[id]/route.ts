@@ -90,6 +90,14 @@ async function handleUpdate(
         roomType: body.roomType !== undefined ? body.roomType : existing.roomType,
         paymentMode: body.paymentMode !== undefined ? body.paymentMode : existing.paymentMode,
         pilgrimsJson: body.pilgrimsJson !== undefined ? body.pilgrimsJson : existing.pilgrimsJson,
+        packageSnapshotJson:
+          body.packageSnapshotJson !== undefined
+            ? body.packageSnapshotJson
+            : existing.packageSnapshotJson,
+        includePackageAnnex:
+          body.includePackageAnnex !== undefined
+            ? Boolean(body.includePackageAnnex)
+            : existing.includePackageAnnex,
         totalBillAmount,
         total: totalBillAmount,
         discountAmount:

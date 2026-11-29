@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import prisma from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { requireAuth } from "@/lib/api-auth";
+import { buildPackageSnapshot } from "@/lib/package-snapshot";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,14 @@ export async function POST(
       include: {
         customer: true,
         lead: true,
-        package: true,
+        package: {
+          include: {
+            inclusions: true,
+            itineraries: { orderBy: { dayNumber: "asc" } },
+            makkahHotel: true,
+            madinahHotel: true,
+          },
+        },
       },
     });
 
@@ -123,6 +131,10 @@ export async function POST(
         roomType: quotation.roomType || "QUAD",
         paymentMode: quotation.paymentMode || "BANK_TRANSFER",
         pilgrimsJson: pilgrimsJson as any,
+        packageSnapshotJson:
+          (quotation.packageSnapshotJson as any) ||
+          (buildPackageSnapshot(quotation.package) as any),
+        includePackageAnnex: quotation.includePackageAnnex ?? true,
         subtotal: quotation.subtotal,
         discount: discountAmt,
         discountAmount: discountAmt,

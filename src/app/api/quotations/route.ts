@@ -4,6 +4,7 @@ import prisma from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { requireAuth } from "@/lib/api-auth";
 import { computeQuotationTotals } from "@/lib/quotation-math";
+import { buildPackageSnapshot } from "@/lib/package-snapshot";
 
 export const dynamic = "force-dynamic";
 
@@ -115,6 +116,8 @@ export async function POST(req: NextRequest) {
       specialNotes = null,
       terms,
       validUntil,
+      packageSnapshotJson = null,
+      includePackageAnnex = true,
       status = "SENT",
     } = body;
 
@@ -163,6 +166,20 @@ export async function POST(req: NextRequest) {
       quotationNumber = `QT-2026-${String(count + 101).padStart(4, "0")}-${Date.now().toString().slice(-4)}`;
     }
 
+    let resolvedSnapshot = packageSnapshotJson;
+    if (!resolvedSnapshot) {
+      const dbPkg = await prisma.package.findUnique({
+        where: { id: packageId },
+        include: {
+          inclusions: true,
+          itineraries: { orderBy: { dayNumber: "asc" } },
+          makkahHotel: true,
+          madinahHotel: true,
+        },
+      });
+      resolvedSnapshot = buildPackageSnapshot(dbPkg);
+    }
+
     const quotation = await prisma.quotation.create({
       data: {
         quotationNumber,
@@ -207,6 +224,8 @@ export async function POST(req: NextRequest) {
         terms: terms || "Prices subject to flight fare and visa slot availability.",
         validUntil: validUntil ? new Date(validUntil) : new Date(Date.now() + 7 * 86400000),
         lineItemsJson: calc.lineItemsJson as any,
+        packageSnapshotJson: resolvedSnapshot ? (resolvedSnapshot as any) : undefined,
+        includePackageAnnex: Boolean(includePackageAnnex),
         status: status || "SENT",
         createdById: session.id,
       },

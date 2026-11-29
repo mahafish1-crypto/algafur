@@ -575,6 +575,8 @@ model Quotation {
   terms                 String?
   validUntil            DateTime?
   lineItemsJson         Json?
+  packageSnapshotJson   Json?     // Full snapshot: hotels, nights, inclusions, exclusions, ziyarat, guides, itinerary, baggage
+  includePackageAnnex   Boolean   @default(true)
   status                String    @default("DRAFT") // DRAFT, SENT, ACCEPTED, EXPIRED, REJECTED
   createdById           String
   createdAt             DateTime  @default(now())
@@ -606,6 +608,8 @@ model Invoice {
   roomType         String?
   paymentMode      String?   // BANK_TRANSFER | CASH | MIXED
   pilgrimsJson     Json?     // Array of { srNo, name, passportNo, contactNo, amount }
+  packageSnapshotJson Json?  // Full snapshot copied from Quotation or Package
+  includePackageAnnex Boolean @default(true)
   subtotal         Float
   discount         Float     @default(0)
   discountAmount   Float     @default(0)

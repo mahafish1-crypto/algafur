@@ -19,6 +19,7 @@ import {
 import AlGafurDocumentTemplate, {
   DocumentQuotationRow,
 } from "@/components/print/AlGafurDocumentTemplate";
+import { buildPackageSnapshot } from "@/lib/package-snapshot";
 
 interface QuotationViewClientProps {
   quotation: any;
@@ -33,6 +34,12 @@ export default function QuotationViewClient({
   const [converting, setConverting] = useState(false);
   const [generatingInvoice, setGeneratingInvoice] = useState(false);
   const [convertSuccess, setConvertSuccess] = useState<string | null>(null);
+  const [includeAnnex, setIncludeAnnex] = useState<boolean>(
+    quotation.includePackageAnnex ?? true
+  );
+
+  const packageSnapshot =
+    quotation.packageSnapshotJson || buildPackageSnapshot(quotation.package);
 
   const clientName =
     quotation.customerName ||
@@ -218,6 +225,15 @@ export default function QuotationViewClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeAnnex}
+              onChange={(e) => setIncludeAnnex(e.target.checked)}
+              className="rounded border-slate-300 text-emerald-700"
+            />
+            Page 2 Brochure
+          </label>
           <Link
             href={`/admin/quotations/${quotation.id}/edit`}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold"
@@ -330,6 +346,8 @@ export default function QuotationViewClient({
         remainingAmount={quotation.balanceAmount ?? quotation.total}
         specialNotes={quotation.specialNotes}
         terms={quotation.terms}
+        packageSnapshot={packageSnapshot}
+        includePackageAnnex={includeAnnex}
         siteSettings={siteSettings}
       />
     </div>
