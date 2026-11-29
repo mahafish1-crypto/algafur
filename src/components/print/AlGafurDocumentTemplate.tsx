@@ -252,8 +252,8 @@ export default function AlGafurDocumentTemplate({
               </div>
             )}
 
-            {/* Official AL-GAFUR Header Logo & Branding */}
-            <div className="pt-0.5 flex flex-col items-center justify-center">
+            {/* Official AL-GAFUR Header Logo */}
+            <div className="pt-1 mb-1 flex flex-col items-center justify-center">
               {siteSettings.site_logo || siteSettings.header_logo ? (
                 <img
                   src={officialLogoUrl}
@@ -269,12 +269,6 @@ export default function AlGafurDocumentTemplate({
                   companyName="AL-GAFUR"
                 />
               )}
-              <p
-                className="text-[11px] font-bold tracking-[0.2em] uppercase mt-0.5"
-                style={{ color: primaryColor }}
-              >
-                &mdash; International Tours And Travels &mdash;
-              </p>
             </div>
 
             {/* Document Title with Flanking Gold Lines */}
