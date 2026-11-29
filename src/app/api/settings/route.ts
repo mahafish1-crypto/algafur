@@ -35,6 +35,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  return handleUpsertSettings(req);
+}
+
+export async function PUT(req: NextRequest) {
+  return handleUpsertSettings(req);
+}
+
+async function handleUpsertSettings(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session || (session.role !== "SUPER_ADMIN" && session.role !== "ADMIN")) {

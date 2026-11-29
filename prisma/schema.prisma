@@ -857,6 +857,7 @@ model SiteSettings {
   googleMapDirectionsUrl String?
   officePhone            String?
   coordinatorName        String?
+  documentConfigJson     Json?
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 }

@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import SafeImage from "@/components/ui/SafeImage";
 import MediaPickerModal from "@/components/admin/MediaPickerModal";
+import DocumentCustomizerStudio from "@/components/admin/settings/DocumentCustomizerStudio";
 import { validateAndExtractMetaPixel } from "@/lib/meta-pixel";
 
 interface Props {
@@ -46,6 +47,7 @@ type TabType =
   | "about"
   | "contact"
   | "company"
+  | "document-studio"
   | "policies"
   | "whatsapp"
   | "ai"
@@ -186,6 +188,7 @@ export default function AdminSettingsClient({
     document_primary_color: initialSettings.document_primary_color || "#0A2240",
     document_accent_color: initialSettings.document_accent_color || "#C89D3C",
     document_bg_color: initialSettings.document_bg_color || "#FAF3E0",
+    document_config_json: initialSettings.document_config_json || "",
 
     whatsapp_api_token: initialSettings.whatsapp_api_token || "",
     whatsapp_phone_number_id: initialSettings.whatsapp_phone_number_id || "",
@@ -416,6 +419,7 @@ export default function AdminSettingsClient({
             { id: "about", label: "About Us Page CMS", icon: FileText },
             { id: "contact", label: "Contact & Offices", icon: Phone },
             { id: "company", label: "Agency Profile & Banking", icon: Building },
+            { id: "document-studio", label: "Bill & Quote Customizer", icon: FileText },
             { id: "policies", label: "Master Terms & Requirements", icon: ShieldCheck },
             { id: "whatsapp", label: "WhatsApp Cloud API", icon: MessageCircle },
             { id: "ai", label: "AI Marketing Studio", icon: Sparkles },
@@ -2040,6 +2044,17 @@ export default function AdminSettingsClient({
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* Bill & Quote Customizer Studio */}
+            {activeTab === "document-studio" && (
+              <DocumentCustomizerStudio
+                siteSettings={settings}
+                onUpdateSettings={(updates) =>
+                  setSettings((prev) => ({ ...prev, ...updates }))
+                }
+                onOpenSignaturePicker={() => setMediaTarget("director_signature_url")}
+              />
             )}
 
             {/* Global Master Terms & Travel Requirements Tab */}

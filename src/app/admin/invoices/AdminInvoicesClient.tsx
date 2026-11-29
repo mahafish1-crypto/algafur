@@ -15,6 +15,7 @@ import {
   X,
   CreditCard,
   FileText,
+  Palette,
 } from "lucide-react";
 import BrandLogo from "@/components/brand/BrandLogo";
 
@@ -165,13 +166,22 @@ export default function AdminInvoicesClient({
             Generate GST-compliant tax invoices, track receivables, and issue branded payment bills.
           </p>
         </div>
-        <button
-          onClick={() => setIsGenerateOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-sm transition-colors shadow-sm"
-        >
-          <Plus className="w-4 h-4" />
-          Generate Invoice
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/settings?tab=document-studio"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs transition-colors shadow-xs"
+          >
+            <Palette className="w-4 h-4 text-amber-600" />
+            Customize Bill / Quote Design
+          </Link>
+          <button
+            onClick={() => setIsGenerateOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-medium text-sm transition-colors shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Generate Invoice
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}

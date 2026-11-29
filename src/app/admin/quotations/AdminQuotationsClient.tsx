@@ -13,6 +13,7 @@ import {
   Trash2,
   Receipt,
   Loader2,
+  Palette,
 } from "lucide-react";
 import { buildQuotationWhatsAppMessage } from "@/lib/quotation-math";
 
@@ -136,13 +137,22 @@ export default function AdminQuotationsClient({
             Build branded multi-occupancy estimates with Child &amp; Infant pricing, Flat/% discounts, PDF printing &amp; WhatsApp sharing.
           </p>
         </div>
-        <Link
-          href="/admin/quotations/create"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm transition-colors shadow-sm"
-        >
-          <Plus className="w-4 h-4" />
-          Create New Quotation
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/settings?tab=document-studio"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs transition-colors shadow-xs"
+          >
+            <Palette className="w-4 h-4 text-amber-600" />
+            Customize Bill / Quote Design
+          </Link>
+          <Link
+            href="/admin/quotations/create"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm transition-colors shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Create New Quotation
+          </Link>
+        </div>
       </div>
 
       {/* Search Bar */}
