@@ -61,22 +61,29 @@ export async function POST(
     const totalPax = Math.max(1, quotation.travellersCount || 1);
     const perPaxApprox = Math.round(quotation.total / totalPax);
 
-    const pilgrimsJson = Array.from({ length: totalPax }, (_, idx) => ({
-      srNo: idx + 1,
-      name: idx === 0 ? clientName : "",
-      passportNo: "",
-      contactNo: idx === 0 ? clientPhone : "",
-      amount: idx === 0 ? quotation.total : 0,
-    }));
+    const hasSavedPilgrims =
+      Array.isArray(quotation.pilgrimsJson) && quotation.pilgrimsJson.length > 0;
 
-    // Ensure first row doesn't overstate if user splits manually; keep clean default
-    if (totalPax > 1) {
-      pilgrimsJson.forEach((row, idx) => {
-        row.amount = idx === totalPax - 1
-          ? Math.max(0, quotation.total - perPaxApprox * (totalPax - 1))
-          : perPaxApprox;
-      });
-    }
+    const pilgrimsJson = hasSavedPilgrims
+      ? (quotation.pilgrimsJson as any[]).map((p: any, idx: number) => ({
+          srNo: p.srNo || idx + 1,
+          name: p.name || (idx === 0 ? clientName : ""),
+          passportNo: p.passportNo || "",
+          contactNo: p.contactNo || (idx === 0 ? clientPhone : ""),
+          amount: p.amount ?? (idx === 0 ? quotation.total : 0),
+        }))
+      : Array.from({ length: totalPax }, (_, idx) => ({
+          srNo: idx + 1,
+          name: idx === 0 ? clientName : "",
+          passportNo: "",
+          contactNo: idx === 0 ? clientPhone : "",
+          amount:
+            totalPax > 1
+              ? idx === totalPax - 1
+                ? Math.max(0, quotation.total - perPaxApprox * (totalPax - 1))
+                : perPaxApprox
+              : quotation.total,
+        }));
 
     const count = await prisma.invoice.count();
     let invoiceNumber = `ALI-2026-${String(count + 101).padStart(5, "0")}`;
@@ -114,7 +121,7 @@ export async function POST(
         arrival: quotation.package?.arrivalAirport || "Jeddah (JED) / Madinah",
         days: quotation.package?.durationDays || 15,
         roomType: quotation.roomType || "QUAD",
-        paymentMode: "BANK_TRANSFER",
+        paymentMode: quotation.paymentMode || "BANK_TRANSFER",
         pilgrimsJson: pilgrimsJson as any,
         subtotal: quotation.subtotal,
         discount: discountAmt,

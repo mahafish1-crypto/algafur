@@ -28,7 +28,10 @@ export default function InvoiceReceiptEditorClient({
   siteSettings = {},
 }: InvoiceReceiptEditorClientProps) {
   const router = useRouter();
-  const [isEditing, setIsEditing] = useState(false);
+  const hasPassports =
+    Array.isArray(invoice.pilgrimsJson) &&
+    invoice.pilgrimsJson.some((p: any) => Boolean(p?.passportNo?.trim()));
+  const [isEditing, setIsEditing] = useState(!hasPassports);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
@@ -317,15 +320,26 @@ export default function InvoiceReceiptEditorClient({
             </div>
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Payment Mode</label>
-              <select
-                value={paymentMode}
-                onChange={(e) => setPaymentMode(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white text-slate-900 font-semibold"
-              >
-                <option value="BANK_TRANSFER">Bank Account Transfer</option>
-                <option value="CASH">Cash</option>
-                <option value="MIXED">Both (Bank Transfer + Cash)</option>
-              </select>
+              <div className="flex gap-1">
+                {[
+                  { id: "BANK_TRANSFER", label: "Bank Transfer" },
+                  { id: "CASH", label: "Cash" },
+                  { id: "BOTH", label: "Bank + Cash" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setPaymentMode(opt.id)}
+                    className={`flex-1 py-2 px-2 rounded-lg border text-[11px] font-bold transition-colors ${
+                      paymentMode === opt.id
+                        ? "bg-[#0A2240] text-[#F3D57F] border-[#0A2240]"
+                        : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 

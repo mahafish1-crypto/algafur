@@ -2,6 +2,7 @@
 
 import React from "react";
 import { MapPin, Check } from "lucide-react";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 export interface DocumentPilgrimRow {
   srNo: number;
@@ -89,8 +90,20 @@ export default function AlGafurDocumentTemplate({
   const isInvoice = mode === "INVOICE";
 
   const isBankSelected =
-    paymentMode === "BANK_TRANSFER" || paymentMode === "MIXED";
-  const isCashSelected = paymentMode === "CASH" || paymentMode === "MIXED";
+    paymentMode === "BANK_TRANSFER" ||
+    paymentMode === "BOTH" ||
+    paymentMode === "MIXED";
+  const isCashSelected =
+    paymentMode === "CASH" ||
+    paymentMode === "BOTH" ||
+    paymentMode === "MIXED";
+
+  const primaryColor = siteSettings.document_primary_color || "#0A2240";
+  const accentColor = siteSettings.document_accent_color || "#C89D3C";
+  const bgColor = siteSettings.document_bg_color || "#FAF3E0";
+  const officialLogoUrl =
+    siteSettings.site_logo || siteSettings.header_logo || "/brand/logo-card.jpg";
+  const directorSignatureUrl = siteSettings.director_signature_url || "";
 
   // Ensure minimum 8 clean rows for Invoice / Booking Receipt
   const paddedPilgrims: DocumentPilgrimRow[] = Array.from(
@@ -123,61 +136,71 @@ export default function AlGafurDocumentTemplate({
   return (
     <div
       id="printable-document"
-      className="print-area relative mx-auto max-w-[820px] overflow-hidden shadow-xl border-2 border-[#C89D3C]"
-      style={{
-        backgroundColor: "#FAF3E0",
-        color: "#0A2240",
-        fontFamily: "Georgia, 'Times New Roman', serif",
-      }}
+      className="print-area relative mx-auto max-w-[820px] overflow-hidden shadow-xl border-2"
+      style={
+        {
+          "--doc-primary": primaryColor,
+          "--doc-accent": accentColor,
+          "--doc-bg": bgColor,
+          backgroundColor: bgColor,
+          borderColor: accentColor,
+          color: primaryColor,
+          fontFamily: "Georgia, 'Times New Roman', serif",
+        } as React.CSSProperties
+      }
     >
       {/* Ornamental Gold Double Inner Border */}
-      <div className="m-2 border border-[#C89D3C]/80 relative">
+      <div className="m-1.5 border relative" style={{ borderColor: accentColor }}>
         {/* Corner Filigree Accents */}
-        <div className="pointer-events-none absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-[#C89D3C]" />
-        <div className="pointer-events-none absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-[#C89D3C]" />
-        <div className="pointer-events-none absolute bottom-12 left-0 w-7 h-7 border-b-4 border-l-4 border-[#C89D3C]" />
-        <div className="pointer-events-none absolute bottom-12 right-0 w-7 h-7 border-b-4 border-r-4 border-[#C89D3C]" />
+        <div className="pointer-events-none absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4" style={{ borderColor: accentColor }} />
+        <div className="pointer-events-none absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4" style={{ borderColor: accentColor }} />
+        <div className="pointer-events-none absolute bottom-10 left-0 w-6 h-6 border-b-4 border-l-4" style={{ borderColor: accentColor }} />
+        <div className="pointer-events-none absolute bottom-10 right-0 w-6 h-6 border-b-4 border-r-4" style={{ borderColor: accentColor }} />
 
         {/* TOP HEADER */}
-        <div className="px-6 pt-3 pb-3 text-center space-y-1.5">
+        <div className="px-5 pt-2.5 pb-2 text-center space-y-1">
           {/* Navy Top Tagline Pill */}
           <div className="flex justify-center">
             <div
-              className="px-6 py-1 rounded-full text-[11px] font-semibold tracking-wide text-[#F3D57F] shadow-xs border border-[#C89D3C]/60"
-              style={{ backgroundColor: "#0A2240" }}
+              className="px-5 py-0.5 rounded-full text-[10.5px] font-semibold tracking-wide text-[#F3D57F] shadow-xs border"
+              style={{ backgroundColor: primaryColor, borderColor: accentColor }}
             >
               एक सफर जिंदगी में तबदीली लानेवाला... इंशाअल्लाह
             </div>
           </div>
 
-          {/* Gold Metallic AL-GAFUR Branding */}
-          <div className="pt-1">
-            <h1
-              className="text-3xl sm:text-4xl font-extrabold tracking-[0.18em] uppercase"
-              style={{
-                background: "linear-gradient(180deg, #9A6E18 0%, #E5C158 50%, #8C6214 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                fontFamily: "Georgia, serif",
-              }}
-            >
-              AL-GAFUR
-            </h1>
-            <p className="text-xs sm:text-sm font-semibold tracking-[0.22em] text-[#0A2240] uppercase">
+          {/* Official AL-GAFUR Header Logo & Branding */}
+          <div className="pt-0.5 flex flex-col items-center justify-center">
+            {siteSettings.site_logo || siteSettings.header_logo ? (
+              <img
+                src={officialLogoUrl}
+                alt="AL GAFUR INTERNATIONAL TOURS AND TRAVELS"
+                className="h-12 w-auto max-w-[200px] object-contain mx-auto"
+              />
+            ) : (
+              <BrandLogo
+                variant="light"
+                size="sm"
+                href=""
+                showSubheading={false}
+                companyName="AL-GAFUR"
+              />
+            )}
+            <p className="text-[11px] font-bold tracking-[0.2em] uppercase mt-0.5" style={{ color: primaryColor }}>
               &mdash; International Tours And Travels &mdash;
             </p>
           </div>
 
           {/* Document Title with Flanking Gold Lines */}
-          <div className="flex items-center justify-center gap-3 pt-1">
-            <div className="h-[1.5px] flex-1 max-w-[140px] bg-gradient-to-r from-transparent via-[#C89D3C] to-[#C89D3C]" />
+          <div className="flex items-center justify-center gap-3 pt-0.5">
+            <div className="h-[1.5px] flex-1 max-w-[140px]" style={{ background: `linear-gradient(to right, transparent, ${accentColor})` }} />
             <h2
-              className="text-sm sm:text-base font-extrabold tracking-[0.2em] uppercase px-3 py-0.5 border border-[#C89D3C]/60 rounded"
-              style={{ color: "#0A2240", backgroundColor: "#F5E9C9" }}
+              className="text-xs sm:text-sm font-extrabold tracking-[0.2em] uppercase px-3 py-0.5 border rounded"
+              style={{ color: primaryColor, borderColor: accentColor, backgroundColor: "#FDF9EE" }}
             >
               {isInvoice ? "BOOKING RECEIPT / INVOICE" : "QUOTATION / ESTIMATE"}
             </h2>
-            <div className="h-[1.5px] flex-1 max-w-[140px] bg-gradient-to-l from-transparent via-[#C89D3C] to-[#C89D3C]" />
+            <div className="h-[1.5px] flex-1 max-w-[140px]" style={{ background: `linear-gradient(to left, transparent, ${accentColor})` }} />
           </div>
         </div>
 
@@ -486,17 +509,35 @@ export default function AlGafurDocumentTemplate({
           </div>
 
           {/* Right Signature Block */}
-          <div className="col-span-3 flex flex-col justify-between items-center text-center p-2">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8C6214] border border-[#C89D3C]/70 rounded-full px-2.5 py-0.5 bg-[#F5E9C9]">
-              AL-GAFUR
-            </div>
-            <div className="w-full pt-5">
-              <div className="border-b border-[#0A2240] mb-1" />
-              <p className="text-[10px] text-slate-600">Authorised Signature</p>
-              <p className="text-[10.5px] font-extrabold text-[#0A2240] leading-tight mt-0.5">
+          <div className="col-span-3 flex flex-col justify-between items-center text-center p-1.5">
+            {siteSettings.site_logo || siteSettings.header_logo ? (
+              <img
+                src={officialLogoUrl}
+                alt="AL-GAFUR Stamp"
+                className="h-7 w-auto object-contain opacity-90"
+              />
+            ) : (
+              <div
+                className="text-[9.5px] font-bold uppercase tracking-wider border rounded-full px-2.5 py-0.5 bg-[#F5E9C9]"
+                style={{ color: accentColor, borderColor: accentColor }}
+              >
+                AL-GAFUR
+              </div>
+            )}
+            <div className="w-full pt-2">
+              {directorSignatureUrl && (
+                <img
+                  src={directorSignatureUrl}
+                  alt="Authorised Signature"
+                  className="h-11 max-w-[130px] object-contain mx-auto mb-0.5"
+                />
+              )}
+              <div className="border-b mb-1" style={{ borderColor: primaryColor }} />
+              <p className="text-[9.5px] text-slate-600">Authorised Signature</p>
+              <p className="text-[10px] font-extrabold leading-tight mt-0.5" style={{ color: primaryColor }}>
                 DR. MUDASSEER RAFIK SAYYED
               </p>
-              <p className="text-[11px] font-extrabold font-mono text-[#8C6214]">
+              <p className="text-[10.5px] font-extrabold font-mono" style={{ color: accentColor }}>
                 8793939393
               </p>
             </div>
@@ -506,8 +547,8 @@ export default function AlGafurDocumentTemplate({
         {/* Optional Notes & Terms Line */}
         {(specialNotes || terms) && (
           <div
-            className="mx-5 mb-3 px-3 py-1.5 rounded border border-[#C89D3C]/40 text-[10px] text-slate-700"
-            style={{ backgroundColor: "#FDF9EE", fontFamily: "system-ui, sans-serif" }}
+            className="mx-5 mb-2 px-3 py-1 rounded border text-[9.5px] text-slate-700"
+            style={{ backgroundColor: "#FDF9EE", borderColor: accentColor, fontFamily: "system-ui, sans-serif" }}
           >
             {specialNotes && (
               <p>
@@ -524,8 +565,8 @@ export default function AlGafurDocumentTemplate({
 
         {/* BOTTOM NAVY CURVED ADDRESS BAR */}
         <div
-          className="px-6 py-2.5 text-center text-white flex items-center justify-center gap-2 rounded-t-2xl mx-2"
-          style={{ backgroundColor: "#0A2240", fontFamily: "system-ui, sans-serif" }}
+          className="px-5 py-2 text-center text-white flex items-center justify-center gap-2 rounded-t-2xl mx-2"
+          style={{ backgroundColor: primaryColor, fontFamily: "system-ui, sans-serif" }}
         >
           <MapPin className="w-3.5 h-3.5 text-[#F3D57F] shrink-0" />
           <span className="text-[10.5px] font-medium tracking-wide text-[#FAF3E0]">

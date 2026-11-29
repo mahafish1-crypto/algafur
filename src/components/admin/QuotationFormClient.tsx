@@ -17,6 +17,8 @@ import {
   CheckCircle2,
   UserCheck,
   Loader2,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import {
   computeQuotationTotals,
@@ -157,6 +159,23 @@ export default function QuotationFormClient({
   // Package & Trip Metadata
   const [packageId, setPackageId] = useState<string>(defaultPkg?.id || "");
   const [roomType, setRoomType] = useState<RoomSharingType>(defaultRoom);
+  const [paymentMode, setPaymentMode] = useState<string>(
+    initialQuotation?.paymentMode || "BANK_TRANSFER"
+  );
+  const [pilgrims, setPilgrims] = useState<
+    Array<{ srNo: number; name: string; passportNo: string; contactNo: string; amount: number | string }>
+  >(() => {
+    if (Array.isArray(initialQuotation?.pilgrimsJson)) {
+      return initialQuotation.pilgrimsJson.map((p: any, i: number) => ({
+        srNo: p.srNo || i + 1,
+        name: p.name || "",
+        passportNo: p.passportNo || "",
+        contactNo: p.contactNo || "",
+        amount: p.amount ?? "",
+      }));
+    }
+    return [];
+  });
   const [departureCity, setDepartureCity] = useState<string>(
     initialQuotation?.departureCity || defaultPkg?.departureCity || "Mumbai (BOM)"
   );
@@ -367,6 +386,8 @@ export default function QuotationFormClient({
         customerEmail: customerEmail.trim() || null,
         customerCity: customerCity.trim() || null,
         roomType,
+        paymentMode,
+        pilgrimsJson: pilgrims,
         adultCount,
         adultUnitPrice,
         childWithBedCount,
@@ -711,6 +732,33 @@ export default function QuotationFormClient({
                 />
               </div>
             </div>
+
+            {/* Interactive Payment Mode Selector */}
+            <div className="pt-2 border-t border-slate-100">
+              <label className="block text-xs font-semibold text-slate-700 mb-2">
+                Preferred Payment Mode (Rendered on Official Print Sheet)
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: "BANK_TRANSFER", label: "Bank Account Transfer" },
+                  { id: "CASH", label: "Cash" },
+                  { id: "BOTH", label: "Bank + Cash (Split)" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setPaymentMode(opt.id)}
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-colors ${
+                      paymentMode === opt.id
+                        ? "bg-[#0A2240] text-[#F3D57F] border-[#0A2240] shadow-xs"
+                        : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* 3. Passenger & Room Pricing Breakdown Table */}
@@ -883,6 +931,130 @@ export default function QuotationFormClient({
                 </tbody>
               </table>
             </div>
+          </div>
+
+          {/* 3b. Optional Pilgrim / Haji Passport Roster (Carries over to Invoice) */}
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                  Optional Haji / Pilgrim Passport Roster
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Add pilgrim names &amp; passport numbers now to auto-populate when converting to an Invoice.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setPilgrims((prev) => [
+                    ...prev,
+                    {
+                      srNo: prev.length + 1,
+                      name: prev.length === 0 ? customerName : "",
+                      passportNo: "",
+                      contactNo: prev.length === 0 ? customerPhone : "",
+                      amount: "",
+                    },
+                  ])
+                }
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold hover:bg-emerald-100"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Haji / Pilgrim
+              </button>
+            </div>
+
+            {pilgrims.length > 0 && (
+              <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                <table className="w-full text-xs">
+                  <thead className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                    <tr>
+                      <th className="px-2 py-2 w-12 text-center">Sr.</th>
+                      <th className="px-2 py-2 text-left">Name of Haji</th>
+                      <th className="px-2 py-2 text-left w-36">Passport No</th>
+                      <th className="px-2 py-2 text-left w-36">Contact No</th>
+                      <th className="px-2 py-2 text-right w-28">Amount (₹)</th>
+                      <th className="px-2 py-2 w-10"></th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {pilgrims.map((row, idx) => (
+                      <tr key={idx}>
+                        <td className="px-2 py-1.5 text-center font-bold">{row.srNo}</td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="text"
+                            value={row.name}
+                            onChange={(e) =>
+                              setPilgrims((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r))
+                              )
+                            }
+                            placeholder="Full Name"
+                            className="w-full rounded border border-slate-300 px-2 py-1 text-slate-900"
+                          />
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="text"
+                            value={row.passportNo}
+                            onChange={(e) =>
+                              setPilgrims((prev) =>
+                                prev.map((r, i) =>
+                                  i === idx ? { ...r, passportNo: e.target.value.toUpperCase() } : r
+                                )
+                              )
+                            }
+                            placeholder="Passport No"
+                            className="w-full rounded border border-slate-300 px-2 py-1 font-mono text-slate-900"
+                          />
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="text"
+                            value={row.contactNo}
+                            onChange={(e) =>
+                              setPilgrims((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, contactNo: e.target.value } : r))
+                              )
+                            }
+                            placeholder="Mobile"
+                            className="w-full rounded border border-slate-300 px-2 py-1 font-mono text-slate-900"
+                          />
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="number"
+                            value={row.amount}
+                            onChange={(e) =>
+                              setPilgrims((prev) =>
+                                prev.map((r, i) => (i === idx ? { ...r, amount: e.target.value } : r))
+                              )
+                            }
+                            className="w-full rounded border border-slate-300 px-2 py-1 text-right text-slate-900"
+                          />
+                        </td>
+                        <td className="px-2 py-1.5 text-center">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPilgrims((prev) =>
+                                prev
+                                  .filter((_, i) => i !== idx)
+                                  .map((r, i) => ({ ...r, srNo: i + 1 }))
+                              )
+                            }
+                            className="text-rose-500 hover:text-rose-700"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
 
           {/* 4. Notes & Terms */}

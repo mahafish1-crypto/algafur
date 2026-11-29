@@ -316,7 +316,8 @@ export default function QuotationViewClient({
         }
         arrival={quotation.package?.arrivalAirport || "Jeddah (JED) / Madinah"}
         days={quotation.package?.durationDays || 15}
-        paymentMode="BANK_TRANSFER"
+        paymentMode={quotation.paymentMode || "BANK_TRANSFER"}
+        pilgrimRows={Array.isArray(quotation.pilgrimsJson) ? quotation.pilgrimsJson : []}
         quotationRows={quotationRows}
         subtotal={quotation.subtotal}
         discountAmount={discountAmt}

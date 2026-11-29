@@ -544,6 +544,8 @@ model Quotation {
   customerCity          String?
   travellersCount       Int       @default(1)
   roomType              String    @default("QUAD") // QUAD | TRIPLE | DOUBLE | SINGLE
+  paymentMode           String?   @default("BANK_TRANSFER") // BANK_TRANSFER | CASH | BOTH
+  pilgrimsJson          Json?     // [{ srNo, name, passportNo, contactNo, amount }]
   adultCount            Int       @default(1)
   adultUnitPrice        Float     @default(0)
   childWithBedCount     Int       @default(0)

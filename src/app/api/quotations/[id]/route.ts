@@ -143,6 +143,8 @@ async function handleUpdate(
             : existing.customerCity,
         travellersCount: calc.travellersCount,
         roomType: calc.roomType,
+        paymentMode: body.paymentMode !== undefined ? body.paymentMode : existing.paymentMode,
+        pilgrimsJson: body.pilgrimsJson !== undefined ? body.pilgrimsJson : existing.pilgrimsJson,
         adultCount: calc.adultCount,
         adultUnitPrice: calc.adultUnitPrice,
         childWithBedCount: calc.childWithBedCount,

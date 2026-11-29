@@ -266,6 +266,7 @@ export default function AdminLayoutClient({
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={true}
                     className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
                       isActive
                         ? "bg-emerald-800 text-gold-300 font-bold border border-gold-500/30 shadow-sm"
@@ -307,6 +308,7 @@ export default function AdminLayoutClient({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={`flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   isActive
                     ? "bg-emerald-800 text-gold-300 font-bold border border-gold-500/30 shadow-sm"
